@@ -162,16 +162,35 @@
     }
   }
 
+  &__contact {
+    margin-bottom: 1.5rem;
+    scroll-margin-top: calc(#{$masthead-height} + 1rem);
+  }
+
+  &__contact-text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  &__email-address {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+
   &__social {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.65rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.75rem;
   }
 
   &__social-link {
     display: inline-flex;
+    max-width: 100%;
+    box-sizing: border-box;
     align-items: center;
     gap: 0.4em;
     padding: 0.5em 1em;
@@ -276,6 +295,19 @@ body.layout--home {
 
   p { margin-top: 0; }
   a { color: var(--accent); }
+
+  #work-topics {
+    margin: 1.25rem 0 0.65rem;
+    font-size: 1.15rem;
+    color: var(--text-primary);
+
+    + ul {
+      margin: 0;
+      padding-left: 1.2em;
+
+      li { margin-bottom: 0.45rem; }
+    }
+  }
 }
 
 .honors-list {

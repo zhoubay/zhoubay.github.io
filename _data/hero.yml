@@ -5,3 +5,8 @@ i18n:
     lede: 西湖大学计算机科学博士生 · AI for Science · 结构感知蛋白质语言模型与多模态蛋白质智能
 lede: "PhD candidate at Westlake University · AI for Science · Structure-aware PLMs & multimodal protein intelligence"
 lede_zh: "西湖大学计算机科学博士生 · AI for Science · 结构感知蛋白质语言模型与多模态蛋白质智能"
+contact:
+  text: "I welcome conversations about protein models, open-source integration, and research engineering opportunities."
+  i18n:
+    zh:
+      text: 欢迎交流蛋白质模型研究、开源集成和相关研究工程岗位。

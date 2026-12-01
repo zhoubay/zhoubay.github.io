@@ -144,6 +144,10 @@ publication.protrek:
     50 亿个蛋白质的预计算嵌入表示。
   summary: 通过三模态对比学习统一序列、结构与功能文本，支持十亿级蛋白质检索。
   content: |
+    如果手里已有一批蛋白质序列，可以用一句英文描述想找的功能，再用 ProTrek 按匹配程度给候选蛋白排序。我是周禧彬（Xibin Zhou），是这项研究的合著者。我与 Jin Su 共同收集和整理了训练数据。
+
+    [论文作者贡献](https://www.nature.com/articles/s41587-025-02836-0#author-information) · [官方代码](https://github.com/westlake-repl/ProTrek) · [联系周禧彬]({{ '/' | locale_url: page.lang }}#contact)
+
     ProTrek 通过对比学习，将蛋白质序列、结构与描述功能的自然语言统一到三模态语言模型中，支持任意两种模态之间以及同一模态内部的全面检索。在识别功能相关蛋白质时，ProTrek 的速度和准确性均优于现有比对工具，如 Foldseek 和 MMseqs2。计算与湿实验验证表明，[ProTrek 服务器](https://www.search-protrek.com)依托超过 50 亿个蛋白质的预计算嵌入表示，能够高效处理大规模蛋白质数据库。
   cartoon_alt: ProTrek 示意图：连接蛋白质序列与功能文本的桥梁，帮助研究者检索所需功能的蛋白质。
   cartoon_caption: 图中文字：Sequence 为“序列”，Text 为“文本”；研究者提出“需要一种核酸酶！”，功能描述为“切割 RNA”。ProTrek 将序列与功能文本联系起来，支持按功能需求检索蛋白质。
@@ -175,6 +179,10 @@ publication.evolla:
     Response Space，IRS）这一新框架。评估表明，Evolla 能够提供专家水平的见解，推动蛋白质组学与功能基因组学研究，并帮助揭示蛋白质中编码的分子逻辑。
   summary: 交互式蛋白质语言模型，结合序列与结构回答自然语言问题。
   content: |
+    Evolla 可以结合蛋白质序列和结构，用自然语言回答关于蛋白质功能的问题。我是周禧彬（Xibin Zhou），这项研究的共同第一作者之一。我也将 Evolla 接入了 Hugging Face Transformers，官方文档以 Xibin Bayes Zhou 署名这项集成贡献。
+
+    [论文](https://www.biorxiv.org/content/10.1101/2025.01.05.630192v4) · [Transformers 官方文档](https://huggingface.co/docs/transformers/model_doc/evolla) · [已合并的代码](https://github.com/huggingface/transformers/pull/36232)
+
     **状态：** 正在 *Nature* 审稿中。预印本发表于 [bioRxiv](https://doi.org/10.1101/2025.01.05.630192)。
 
     2025 年 10 月获 [Nature 人工智能增强生物学会议](https://natureconferences.streamgo.live/ai-augmented-biology/register)最佳海报奖。
@@ -184,6 +192,14 @@ publication.evolla:
     基准评估表明，Evolla 在功能推断方面优于通用大语言模型，其零样本表现可与当前最先进的监督模型相当，还能揭示传统比对方法难以发现的远缘功能关系。我们通过两类应用验证了 Evolla：一是在阿斯加德古菌（Asgard archaea）中识别候选真核特征蛋白，并通过酵母互补实验验证 Vps4 同源蛋白的功能；二是通过交互式探索发现一种新的深海聚对苯二甲酸乙二醇酯（PET）水解酶 PsPETase，并确认其能够降解塑料薄膜。
 
     这些结果表明，Evolla 不仅能进行预测，还能作为生成式工具提出复杂的科学假设，推动研究从静态注释转向交互式、可付诸实验的发现。在线服务：[Evolla 蛋白质对话平台](http://www.chat-protein.com/)。
+
+    <h2 id="engineering">我怎样验证 Evolla 的 Transformers 集成</h2>
+
+    **输入检查。** 氨基酸序列与逐残基结构符号需要一一对应。我核对了处理器怎样配对这两串输入，以及长度不一致时会发生什么。代码依据是[合并时的处理器版本](https://github.com/huggingface/transformers/blob/45c7bfb1571160d2c06b880073a5c73e6bfa3677/src/transformers/models/evolla/processing_evolla.py#L71-L82)。
+
+    **推理检查。** [集成测试](https://github.com/huggingface/transformers/blob/45c7bfb1571160d2c06b880073a5c73e6bfa3677/tests/models/evolla/test_modeling_evolla.py#L368-L397)用固定输入运行已有权重，并检查生成文本中是否包含预期片段。维护者调整实现后，也曾[让我重新核对已有权重的表现](https://github.com/huggingface/transformers/pull/36232#issuecomment-3102183532)；[我的回复确认表现与之前一致](https://github.com/huggingface/transformers/pull/36232#issuecomment-3116576150)。
+
+    [联系周禧彬]({{ '/' | locale_url: page.lang }}#contact)
   cartoon_alt: Evolla 示意图：研究者输入蛋白质序列与结构，通过对话获得用文本描述的功能解释。
   cartoon_caption: 用 Evolla 与蛋白质对话，探索其功能。左侧输入蛋白质序列与结构，经过 Evolla 的解释，右侧返回文本形式的功能信息，例如真核特征蛋白、降解塑料的酶及其他功能注释。图中“让我们一探究竟！”表达了交互式功能探索的过程。
   venue: bioRxiv（Nature 审稿中）
@@ -241,6 +257,10 @@ talk.evolla:
   excerpt: 受 AI4Protein 社区邀请，介绍 Evolla：在 5.46 亿组蛋白质问答对上训练的蛋白质到文本多模态大语言模型。
   content: |
     受 [AI4Protein 社区](https://mp.weixin.qq.com/s/PgbhpmrcL3cwSElslDSymA)邀请作报告。
+
+    报告人：周禧彬（Xibin Zhou）。
+
+    [查看我的 Transformers 集成案例]({{ '/publication/Evolla' | locale_url: page.lang }}#engineering) · [联系周禧彬]({{ '/' | locale_url: page.lang }}#contact)
 
     摘要：序列决定结构，结构决定功能。近年来，测序技术与结构预测方法（如 AlphaFold）的进步，使大规模获取蛋白质序列和结构成为可能。随之而来的自然问题是：如何直接根据蛋白质序列与结构，生成描述其功能的文本？Evolla 是一个蛋白质到文本的多模态大语言模型，在 5.46 亿组“蛋白质、问题、答案”三元组上进行训练，数据包含超过 1,500 亿个词元。预训练后，Evolla 进一步结合直接偏好优化（DPO）与检索增强生成（RAG）进行改进。我们还提出指令响应空间（Instructional Response Space，IRS）用于评估。在酶学委员会（EC）编号分类任务中，Evolla-10B 的表现与 CLEAN 相当，展现出较强的功能推断能力。
 

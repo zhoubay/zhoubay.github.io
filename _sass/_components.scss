@@ -44,6 +44,16 @@
   }
 }
 
+.no-js .fade-in {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+#engineering {
+  scroll-margin-top: calc(#{$masthead-height} + 1rem);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fade-in {
     opacity: 1;

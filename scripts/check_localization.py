@@ -8,6 +8,7 @@ from collections import Counter
 from dataclasses import dataclass
 from html import unescape
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 import sys
@@ -39,7 +40,7 @@ TRANSLATED_FIELDS = {
     "cartoon_caption", "illustration_notes", "badge",
 }
 FACT_FIELDS = {
-    "date", "last_modified_at", "authors", "author", "citation", "bibtex", "doi",
+    "date", "last_modified_at", "authors", "authors_full", "author", "citation", "bibtex", "doi",
     "paperurl", "slug", "links", "cartoon_webp", "cartoon_fallback", "redirect_from",
     "permalink", "translation_key", "year", "language", "series_part",
 }
@@ -158,6 +159,14 @@ def check_sources(root: Path) -> tuple[list[Source], list[str]]:
             errors.append(f"{source.key}: unknown translation field: {field}")
         if not isinstance(translated.get("title"), str) or not translated["title"].strip():
             errors.append(f"{source.key}: missing Chinese title")
+        if source.path.parent.name == "_publications" and source.metadata.get("authors_full"):
+            authors = source.metadata["authors_full"]
+            if not isinstance(authors, list) or any(
+                not isinstance(name, str) or not name.strip()
+                or re.search(r"\bet al\b|\bothers\b|^[A-Z]\.?(?:\s|$)", name)
+                for name in authors
+            ):
+                errors.append(f"{source.key}: authors_full must contain complete ordered names")
         if source.path.parent.name in {"_publications", "_talks"}:
             for field in ("excerpt", "summary"):
                 if source.metadata.get(field) and not translated.get(field):
@@ -199,6 +208,7 @@ class PageHTML(HTMLParser):
         self.class_text = {}
         self.anchor_text = {}
         self.raw_liquid = []
+        self.json_ld = []
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
@@ -212,6 +222,8 @@ class PageHTML(HTMLParser):
             self.ids.add(attrs["name"])
         ancestry = set().union(*(frame[1] for frame in self.stack), classes)
         chunks = []
+        if tag == "script" and attrs.get("type") == "application/ld+json":
+            self.json_ld.append(chunks)
         if tag == "a" and "href" in attrs:
             self.anchors.append((attrs, ancestry))
             self.anchor_text[id(attrs)] = chunks
@@ -453,6 +465,75 @@ def check_build(root: Path, site: Path, sources: list[Source]) -> list[str]:
     return list(dict.fromkeys(errors))
 
 
+def check_scholarly_metadata(root: Path, site: Path, sources: list[Source]) -> list[str]:
+    """Check the rendered identity and ordered author lists in both languages."""
+    errors = []
+    config = read_yaml(root / "_config.yml")
+    site_url = config["url"].rstrip("/") + (config.get("baseurl") or "").rstrip("/")
+    person_id = site_url + "/#person"
+    orcid = config.get("author", {}).get("orcid")
+    for source in sources:
+        publication = source.path.parent.name == "_publications"
+        if not publication and source.url != "/":
+            continue
+        expected = source.metadata.get("authors_full")
+        # These version-specific counts and positions come from the linked author records.
+        requirements = {"publication.evolla": (26, 0), "publication.protrek": (12, 4)}
+        if source.key in requirements:
+            count, position = requirements[source.key]
+            if not isinstance(expected, list) or len(expected) != count or expected[position] != "Xibin Zhou" or expected[-1] != "Fajie Yuan":
+                errors.append(f"{source.key}: authors_full does not match the verified author count and positions")
+        for url in (source.url, source.zh_url):
+            path = resolve_output(site, url)
+            if path is None:
+                errors.append(f"{url}: cannot check schema; generated page is missing")
+                continue
+            schemas = []
+            for chunks in PageHTML(path.read_text(encoding="utf-8")).json_ld:
+                try:
+                    value = json.loads("".join(chunks))
+                    if not isinstance(value, dict):
+                        raise ValueError("JSON-LD must be an object")
+                    schemas.append(value)
+                except (ValueError, TypeError) as exc:
+                    errors.append(f"{url}: invalid JSON-LD: {exc}")
+            people = [value for value in schemas if value.get("@type") == "Person"]
+            if len(people) != 1:
+                errors.append(f"{url}: expected one site-owner Person schema")
+            else:
+                person = people[0]
+                if person.get("@id") != person_id:
+                    errors.append(f"{url}: Person must reuse the site identity")
+                if "Xibin Bayes Zhou" not in person.get("alternateName", []):
+                    errors.append(f"{url}: Person is missing the public integration alias")
+                if orcid and orcid not in person.get("sameAs", []):
+                    errors.append(f"{url}: Person is missing the configured ORCID")
+            if not publication:
+                continue
+            articles = [value for value in schemas if value.get("@type") == "ScholarlyArticle"]
+            if len(articles) != 1:
+                errors.append(f"{url}: expected one ScholarlyArticle schema")
+                continue
+            article = articles[0]
+            if not expected:
+                if "author" in article:
+                    errors.append(f"{url}: omit author when complete author data is unavailable")
+                continue
+            authors = article.get("author")
+            if not isinstance(authors, list) or any(not isinstance(author, dict) for author in authors):
+                errors.append(f"{url}: ScholarlyArticle author must be an array of Person objects")
+                continue
+            if [author.get("name") for author in authors] != expected:
+                errors.append(f"{url}: author names or order differ from the shared source")
+            for author in authors:
+                if author.get("@type") != "Person":
+                    errors.append(f"{url}: each author must be a Person")
+                if author.get("name") == "Xibin Zhou":
+                    if author.get("@id") != person_id or (orcid and author.get("sameAs") != orcid):
+                        errors.append(f"{url}: Xibin Zhou author must reuse the site identity and ORCID")
+    return list(dict.fromkeys(errors))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
@@ -463,6 +544,7 @@ def main(argv=None):
         sources, errors = check_sources(root)
         if args.site:
             errors.extend(check_build(root, args.site.resolve(), sources))
+            errors.extend(check_scholarly_metadata(root, args.site.resolve(), sources))
     except (OSError, yaml.YAMLError, ValueError) as exc:
         errors = [str(exc)]
     for error in errors:
@@ -470,7 +552,7 @@ def main(argv=None):
     if errors:
         print(f"Localization validation failed ({len(errors)} errors).", file=sys.stderr)
         return 1
-    print(f"Localization validation passed: {len(sources)} source pages and Chinese translations" + (", generated pages and internal links." if args.site else "."))
+    print(f"Localization validation passed: {len(sources)} source pages and Chinese translations" + (", generated pages, internal links, and scholarly metadata." if args.site else "."))
     return 0
 
 

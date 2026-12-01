@@ -6,6 +6,12 @@ i18n:
       我是**周禧彬**，[西湖大学](https://www.westlake.edu.cn/)计算机科学**博士生**（与浙江大学联合培养），现居杭州。我的研究方向是 **AI for Science（科学智能）**，重点关注**蛋白质语言模型（PLM）**及其在蛋白质工程、检索与设计中的应用。
 
       我致力于构建连接蛋白质**序列**、**结构**与**功能**的大规模模型与开放平台。研究概览见[研究](/zh/research/)；完整成果见[论文列表](/zh/publications/)或 %%GOOGLE_SCHOLAR_ZH%%。
+
+      ### 可以找我聊什么 {#work-topics}
+
+      - [蛋白质问答](/zh/publication/Evolla)：怎样结合蛋白质序列和结构，用自然语言追问它的功能？我是 Evolla 的共同第一作者之一。
+      - [蛋白质检索](/zh/publication/ProTrek)：怎样用一句功能描述，从已有蛋白质序列中找到最匹配的条目？我参与了 ProTrek，与 Jin Su 共同收集和整理训练数据。
+      - [模型集成与验证](/zh/publication/Evolla#engineering)：一个蛋白质模型接入 Transformers 后，怎样检查输入处理和推理结果？我提交了 Evolla 的集成代码，并与维护者一起完成审查和修改。
 photo_alt: "周禧彬（Xibin Zhou）的肖像"
 
 text: |
@@ -14,3 +20,9 @@ text: |
   I develop large-scale models and open platforms that bridge protein **sequence**, **structure**, and **function**—see [Research](/research/) for an overview, or [Publications](/publications/) / %%GOOGLE_SCHOLAR%% for the full list.
 
   我是**周禧彬**，[西湖大学](https://www.westlake.edu.cn/)计算机科学**博士生**（与浙江大学联合培养），现居杭州。研究方向为 **AI for Science**，重点是**蛋白质语言模型（PLM）**及其在蛋白质工程、检索与设计中的应用。我致力于构建连接蛋白质**序列**、**结构**与**功能**的大规模模型与开放平台；详见[研究](/research/)、[论文列表](/publications/)或 %%GOOGLE_SCHOLAR_ZH%%。
+
+  ### What I work on {#work-topics}
+
+  - [Protein question answering](/publication/Evolla). How can we use a protein’s sequence and structure to ask questions about its function? I am a co-first author of Evolla.
+  - [Protein search](/publication/ProTrek). How can we rank a collection of protein sequences against a description of a function? I co-authored ProTrek and collected and curated its training data with Jin Su.
+  - [Model integration and testing](/publication/Evolla#engineering). How do we check that a protein model still handles inputs and runs inference correctly after integration? I contributed Evolla to Hugging Face Transformers and worked with the maintainers through review.

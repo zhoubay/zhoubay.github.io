@@ -13,6 +13,11 @@ badge: "STAR Protocols 2024"
 journal_tag: default
 summary: "Protocol for PLM-guided TDG optimization with zero-shot prediction and experimental validation."
 authors: "Y He, **X Zhou**, F Yuan, X Chang"
+authors_full:
+  - Yan He
+  - Xibin Zhou
+  - Fajie Yuan
+  - Xing Chang
 paperurl: 'https://doi.org/10.1016/j.xpro.2024.103188'
 links:
   - { label: "Paper", url: "https://doi.org/10.1016/j.xpro.2024.103188", icon: "file" }
