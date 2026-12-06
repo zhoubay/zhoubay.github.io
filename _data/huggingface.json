@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-06",
   "models": {
     "westlake-repl/Evolla-10B-hf": {
-      "downloads_all_time": 1085285
+      "downloads_all_time": 1085329
     },
     "westlake-repl/SaProt_650M_AF2": {
-      "downloads_all_time": 1490251
+      "downloads_all_time": 1494187
     }
   }
 }
