@@ -4,7 +4,7 @@ on:
   push:
     branches: [master]
   schedule:
-    # Check daily at 10:17 Beijing time; refresh only after three UTC calendar days.
+    # Check Scholar and Hugging Face daily at 10:17 Beijing time; each refreshes after three UTC calendar days.
     - cron: "17 2 * * *"
   workflow_dispatch:
 
@@ -76,11 +76,11 @@ jobs:
           SEARCHAPI_API_KEY: ${{ secrets.SEARCHAPI_API_KEY }}
         run: python scripts/update_scholar.py --config _config.yml --output _data/scholar.json
 
-      - name: Refresh Hugging Face lifetime download snapshot
+      - name: Refresh official model downloads and total from Hugging Face
         id: huggingface
         if: needs.check_schedule.outputs.refresh_huggingface == 'true'
         continue-on-error: true
-        run: python scripts/update_huggingface.py --output _data/huggingface.json
+        run: python scripts/update_huggingface.py --config _data/huggingface_models.yml --output _data/huggingface.json
 
       - name: Summarize metric refreshes
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

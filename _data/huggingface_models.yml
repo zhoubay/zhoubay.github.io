@@ -1,0 +1,59 @@
+# Official releases associated with Xibin Zhou's authored publications.
+# This explicit list controls collection independently of Community Impact cards.
+# Count each repository once, including official size, fine-tuning and format variants.
+# Third-party derivatives, datasets, Spaces and unrelated organization models are excluded.
+
+# SaProt / SaprotHub: official releases and checkpoints.
+# https://github.com/westlake-repl/SaProt
+# https://openreview.net/forum?id=6MRm3G4NiU
+# https://doi.org/10.1038/s41587-025-02859-7
+# The CATH fine-tune is documented on its official model card:
+# https://huggingface.co/westlake-repl/SaProt_650M_AF2_inverse_folding
+- project: SaProt
+  huggingface_repo: westlake-repl/SaProt_650M_AF2
+- project: SaProt
+  huggingface_repo: westlake-repl/SaProt_650M_PDB
+- project: SaProt
+  huggingface_repo: westlake-repl/SaProt_35M_AF2
+- project: SaProt
+  huggingface_repo: westlake-repl/SaProt_35M_AF2_seqOnly
+- project: SaProt
+  huggingface_repo: westlake-repl/SaProt_650M_AF2_inverse_folding
+- project: SaProt
+  huggingface_repo: westlake-repl/SaProt_1.3B_AF2
+- project: SaProt
+  huggingface_repo: westlake-repl/SaProt_1.3B_AFDB_OMG_NCBI
+
+# Evolla: original, DPO and official Transformers-format releases.
+# https://github.com/westlake-repl/Evolla
+# https://doi.org/10.1101/2025.01.05.630192
+- project: Evolla
+  huggingface_repo: westlake-repl/Evolla-10B
+- project: Evolla
+  huggingface_repo: westlake-repl/Evolla-10B-hf
+- project: Evolla
+  huggingface_repo: westlake-repl/Evolla-10B-DPO
+- project: Evolla
+  huggingface_repo: westlake-repl/Evolla-10B-DPO-hf
+- project: Evolla
+  huggingface_repo: westlake-repl/Evolla-80B
+
+# https://github.com/westlake-repl/ProTrek
+# https://doi.org/10.1038/s41587-025-02836-0
+- project: ProTrek
+  huggingface_repo: westlake-repl/ProTrek_35M
+- project: ProTrek
+  huggingface_repo: westlake-repl/ProTrek_650M
+
+# https://github.com/westlake-repl/Denovo-Pinal
+# https://doi.org/10.1038/s41586-026-11205-z
+- project: Pinal
+  huggingface_repo: westlake-repl/Pinal
+
+# https://github.com/westlake-repl/DOMINO
+# https://www.biorxiv.org/content/10.64898/2026.05.01.721929v1
+# On 2026-12-10 the model page said downloads were not tracked and the API
+# returned downloadsAllTime=0. This is not evidence of zero actual downloads.
+# Keep collecting the official counter so future reported downloads are included.
+- project: DOMINO
+  huggingface_repo: westlake-repl/DOMINO

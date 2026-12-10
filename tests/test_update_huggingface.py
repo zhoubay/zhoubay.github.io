@@ -17,9 +17,8 @@ EVOLLA = "westlake-repl/Evolla-10B-hf"
 SAPROT = "westlake-repl/SaProt_650M_AF2"
 API_URL = f"https://huggingface.co/api/models/{EVOLLA}?expand%5B%5D=downloadsAllTime"
 CONFIG = (
-    '- title: "Another impact item"\n'
-    f'- title: Evolla\n  huggingface_repo: {EVOLLA}\n'
-    f'- title: SaProt\n  huggingface_repo: {SAPROT}\n'
+    f'- project: Evolla\n  huggingface_repo: {EVOLLA}\n'
+    f'- project: SaProt\n  huggingface_repo: {SAPROT}\n'
 )
 
 
@@ -106,11 +105,12 @@ class SnapshotTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.directory = Path(directory.name)
-        self.config = self.directory / "community_impact.yml"
+        self.config = self.directory / "huggingface_models.yml"
         self.config.write_text(CONFIG, encoding="utf-8")
         self.output = self.directory / "huggingface.json"
         self.original = json.dumps({
             "updated_at": "2026-10-28",
+            "total_downloads_all_time": 66666,
             "models": {EVOLLA: {"downloads_all_time": 12345}, SAPROT: {"downloads_all_time": 54321}},
         }).encode() + b"\n"
         self.output.write_bytes(self.original)
@@ -119,9 +119,13 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(self.output.read_bytes(), self.original)
         self.assertEqual(set(self.directory.iterdir()), {self.config, self.output})
 
-    def test_config_ignores_other_cards_and_deduplicates_repository_ids(self):
-        self.config.write_text(CONFIG + f'- huggingface_repo: {EVOLLA}\n', encoding="utf-8")
+    def test_duplicate_repository_is_fetched_and_counted_once(self):
+        self.config.write_text(CONFIG + f'- project: Another project\n  huggingface_repo: {EVOLLA}\n', encoding="utf-8")
         self.assertEqual(huggingface.read_repositories(self.config), [EVOLLA, SAPROT])
+        with patch.object(huggingface, "fetch_model", side_effect=[model(count=100), model(SAPROT, 250)]) as fetch:
+            snapshot = huggingface.update_huggingface(self.config, self.output)
+        self.assertEqual(fetch.call_args_list, [call(EVOLLA), call(SAPROT)])
+        self.assertEqual(snapshot["total_downloads_all_time"], 350)
 
     def test_invalid_config_does_not_request_or_change_snapshot(self):
         invalid = ["", "[]", "{}", "[", "null", "- title: No repositories", "- invalid string entry"]
@@ -133,6 +137,7 @@ class SnapshotTests(unittest.TestCase):
         )]
         # Validate every entry before issuing requests, even if earlier entries were valid.
         invalid.append(CONFIG + '- huggingface_repo: "invalid"\n')
+        invalid.append(CONFIG + '- project: Missing repository\n')
         for content in invalid:
             self.config.write_text(content, encoding="utf-8")
             with self.subTest(content=content), patch.object(huggingface, "fetch_model") as fetch:
@@ -141,9 +146,10 @@ class SnapshotTests(unittest.TestCase):
                 fetch.assert_not_called()
                 self.assert_snapshot_untouched()
 
-    def test_success_records_both_models_and_current_utc_date(self):
+    def test_success_records_total_models_and_current_utc_date(self):
         expected = {
             "updated_at": "2026-11-05",
+            "total_downloads_all_time": 88888,
             "models": {EVOLLA: {"downloads_all_time": 23456}, SAPROT: {"downloads_all_time": 65432}},
         }
         with patch.object(huggingface, "fetch_model", side_effect=[model(count=23456), model(SAPROT, 65432)]) as fetch:
@@ -156,13 +162,14 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(set(self.directory.iterdir()), {self.config, self.output})
 
     def test_zero_and_decreasing_counts_replace_old_data(self):
-        for counts in ((12000, 54000), (0, 0)):
+        for counts in ((12000, 54000), (123, 0), (0, 0)):
             payloads = [model(EVOLLA, counts[0]), model(SAPROT, counts[1])]
             with self.subTest(counts=counts), patch.object(huggingface, "fetch_model", side_effect=payloads):
                 snapshot = huggingface.update_huggingface(self.config, self.output)
                 self.assertEqual(snapshot["models"], {
                     EVOLLA: {"downloads_all_time": counts[0]}, SAPROT: {"downloads_all_time": counts[1]},
                 })
+                self.assertEqual(snapshot["total_downloads_all_time"], sum(counts))
                 self.assertEqual(json.loads(self.output.read_text(encoding="utf-8")), snapshot)
 
     def test_failure_of_second_repository_preserves_entire_snapshot_and_date(self):
@@ -236,7 +243,7 @@ class SnapshotTests(unittest.TestCase):
 
     def test_cli_defaults_and_explicit_paths(self):
         for arguments, expected_config, expected_output in (
-            ([], Path("_data/community_impact.yml"), Path("_data/huggingface.json")),
+            ([], Path("_data/huggingface_models.yml"), Path("_data/huggingface.json")),
             (["--config", str(self.config), "--output", str(self.output)], self.config, self.output),
         ):
             with self.subTest(arguments=arguments), patch.object(huggingface, "update_huggingface", return_value=json.loads(self.original)) as update:

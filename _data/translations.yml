@@ -28,9 +28,11 @@ Scholar: 学术主页
 Email: 电子邮件
 Total citations: 总引用次数
 h-index: h 指数
+The largest number h such that at least h papers have each received at least h citations.: h 指数是满足“至少有 h 篇论文各被引用至少 h 次”的最大整数 h。
 Updated: 更新于
 Checked: 核验于
-Google Scholar citation metrics: Google Scholar 引用指标
+Research impact metrics: 研究影响力指标
+Co-developed model downloads: 参与开发模型下载量
 Total Hugging Face downloads: Hugging Face 累计下载量
 Hugging Face download statistics: Hugging Face 下载统计
 Photos: 照片

@@ -1,20 +1,51 @@
 {% assign scholar = site.data.scholar %}
+{% assign huggingface = site.data.huggingface %}
+{% assign has_scholar = false %}
+{% assign has_huggingface = false %}
 {% if scholar.citations != nil and scholar.h_index != nil and scholar.updated_at and site.author.googlescholar %}
-<div class="site-hero__metrics" role="group" aria-label="{{ 'Google Scholar citation metrics' | t: page.lang }}">
+  {% assign has_scholar = true %}
+{% endif %}
+{% if huggingface.total_downloads_all_time != nil and huggingface.updated_at %}
+  {% assign has_huggingface = true %}
+{% endif %}
+{% if has_scholar or has_huggingface %}
+<div class="site-hero__metrics{% if has_scholar and has_huggingface %} site-hero__metrics--combined{% elsif has_huggingface %} site-hero__metrics--hf-only{% endif %}" role="group" aria-label="{{ 'Research impact metrics' | t: page.lang }}">
   <dl class="site-hero__metrics-list">
+    {% if has_scholar %}
     <div class="site-hero__metric">
       <dt>{{ 'Total citations' | t: page.lang }}</dt>
       <dd>{{ scholar.citations }}</dd>
     </div>
-    <div class="site-hero__metric">
-      <dt>{{ 'h-index' | t: page.lang }}</dt>
+    <div class="site-hero__metric site-hero__metric--hindex">
+      <dt>
+        <button type="button" class="site-hero__metric-help" aria-describedby="h-index-tooltip">{{ 'h-index' | t: page.lang }}</button>
+        <span id="h-index-tooltip" class="site-hero__metric-tooltip" role="tooltip">{{ 'The largest number h such that at least h papers have each received at least h citations.' | t: page.lang }}</span>
+      </dt>
       <dd>{{ scholar.h_index }}</dd>
     </div>
+    {% endif %}
+    {% if has_huggingface %}
+    <div class="site-hero__metric site-hero__metric--hf">
+      <dt>{{ 'Co-developed model downloads' | t: page.lang }}</dt>
+      <dd>{{ huggingface.total_downloads_all_time | grouped_integer }}</dd>
+    </div>
+    {% endif %}
   </dl>
-  <p class="site-hero__metrics-source">
-    <a href="{{ site.author.googlescholar }}" target="_blank" rel="noopener noreferrer">Google Scholar</a>
-    <span aria-hidden="true"> · </span>
-    <span>{{ 'Updated' | t: page.lang }} <time datetime="{{ scholar.updated_at | escape }}">{{ scholar.updated_at | localized_date: page.lang, "%b %-d, %Y" }}</time></span>
-  </p>
+  <div class="site-hero__metrics-sources">
+    {% if has_scholar %}
+    <p class="site-hero__metrics-source">
+      <a href="{{ site.author.googlescholar }}" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+      <span aria-hidden="true"> · </span>
+      <span>{{ 'Updated' | t: page.lang }} <time datetime="{{ scholar.updated_at | escape }}">{{ scholar.updated_at | localized_date: page.lang, "%b %-d, %Y" }}</time></span>
+    </p>
+    {% endif %}
+    {% if has_huggingface %}
+    <p class="site-hero__metrics-source">
+      <a href="https://huggingface.co/westlake-repl" target="_blank" rel="noopener noreferrer">Hugging Face</a>
+      <span aria-hidden="true"> · </span>
+      <span>{{ 'Checked' | t: page.lang }} <time datetime="{{ huggingface.updated_at | escape }}">{{ huggingface.updated_at | localized_date: page.lang, "%b %-d, %Y" }}</time></span>
+    </p>
+    {% endif %}
+  </div>
 </div>
 {% endif %}

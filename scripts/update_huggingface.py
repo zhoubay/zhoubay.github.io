@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh cumulative Hugging Face downloads for the model repos shown on the site."""
+"""Refresh cumulative Hugging Face downloads for the site's official model list."""
 
 from __future__ import annotations
 
@@ -30,18 +30,16 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def read_repositories(config_path: Path) -> list[str]:
-    """Use the same explicit repository IDs as the Community Impact cards."""
+    """Read and deduplicate explicit IDs from the maintained official model list."""
     try:
         items = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         if not isinstance(items, list):
-            raise ValueError("expected a list of Community Impact entries")
+            raise ValueError("expected a list of model entries")
         repositories = []
         for item in items:
             if not isinstance(item, dict):
-                raise ValueError("each Community Impact entry must be a mapping")
-            if "huggingface_repo" not in item:
-                continue
-            repo_id = item["huggingface_repo"]
+                raise ValueError("each model entry must be a mapping")
+            repo_id = item.get("huggingface_repo")
             if not isinstance(repo_id, str) or not re.fullmatch(
                 r"[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*", repo_id
             ):
@@ -125,6 +123,7 @@ def update_huggingface(config_path: Path, output_path: Path) -> dict:
     snapshot = {
         # The API exposes no timestamp for the counter: this is our successful check date.
         "updated_at": datetime.now(timezone.utc).date().isoformat(),
+        "total_downloads_all_time": sum(model["downloads_all_time"] for model in models.values()),
         "models": models,
     }
     write_snapshot(output_path, snapshot)
@@ -133,7 +132,7 @@ def update_huggingface(config_path: Path, output_path: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=Path("_data/community_impact.yml"))
+    parser.add_argument("--config", type=Path, default=Path("_data/huggingface_models.yml"))
     parser.add_argument("--output", type=Path, default=Path("_data/huggingface.json"))
     args = parser.parse_args(argv)
     try:
@@ -143,6 +142,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     for repo_id, metrics in snapshot["models"].items():
         print(f"{repo_id}: {metrics['downloads_all_time']:,} total downloads")
+    print(f"All {len(snapshot['models'])} repositories: {snapshot['total_downloads_all_time']:,} total downloads")
     print(f"Saved Hugging Face snapshot (checked {snapshot['updated_at']} UTC)")
     return 0
 

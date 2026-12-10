@@ -110,6 +110,18 @@
     backdrop-filter: blur(8px);
   }
 
+  &__metrics--combined {
+    max-width: 36rem;
+
+    .site-hero__metrics-list {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+    }
+  }
+
+  &__metrics--hf-only .site-hero__metrics-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   &__metrics-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -143,17 +155,107 @@
     }
   }
 
+  &__metric--hindex {
+    position: relative;
+
+    &:not([data-tooltip-dismissed]) {
+      &:hover,
+      &:focus-within,
+      &[data-tooltip-open] {
+        .site-hero__metric-tooltip {
+          visibility: visible;
+          opacity: 1;
+          pointer-events: auto;
+        }
+      }
+    }
+  }
+
+  &__metric-help {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0.15rem;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: help;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+    }
+  }
+
+  &__metric-tooltip {
+    position: absolute;
+    z-index: 2;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(18rem, calc(100vw - 4rem));
+    box-sizing: border-box;
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.5rem;
+    background: #0f172a;
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (max-width: 600px) {
+    &__metric-tooltip {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    &__metrics--combined {
+      max-width: 23rem;
+
+      .site-hero__metrics-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .site-hero__metric--hf {
+        grid-column: 1 / -1;
+        margin-top: 0.65rem;
+        padding-top: 0.65rem;
+        border-left: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.3);
+      }
+    }
+  }
+
+  &__metrics-sources {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.25rem 1rem;
+    margin-top: 0.65rem;
+  }
+
   &__metrics-source {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0 0.3em;
-    margin: 0.65rem 0 0;
+    min-width: 0;
+    margin: 0;
     font-size: 0.65rem;
     line-height: 1.6;
     color: rgba(255, 255, 255, 0.92);
 
     a {
+      white-space: nowrap;
       color: inherit;
       text-decoration: underline;
       text-underline-offset: 0.15em;

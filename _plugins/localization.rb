@@ -113,6 +113,10 @@ module HomepageLocalization
       site.data.fetch('language_urls', {}).fetch(path, path) + suffix.to_s
     end
 
+    def grouped_integer(value)
+      value.to_s.gsub(/(\d)(?=(\d{3})+\z)/, '\\1,')
+    end
+
     def localized_date(value, lang = nil, format = '%B %-d, %Y')
       time = value.respond_to?(:strftime) ? value : Date.parse(value.to_s)
       time.strftime(lang.to_s.start_with?('zh') ? '%Y年%-m月%-d日' : format)

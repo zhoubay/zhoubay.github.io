@@ -75,44 +75,73 @@ Compare the first seven days using matching date ranges and time zones. Do not a
 
 ### Google Scholar metrics
 
-The homepage renders `Total citations` and `h-index` from `_data/scholar.json` at build time. The initial snapshot (909 citations, h-index 7, checked 2026-10-29) was supplied by the site owner. The source link uses `author.googlescholar` in `_config.yml`. Visitors make no requests to Scholar, and the metrics remain visible without JavaScript.
+The homepage renders `Total citations` and `h-index` from the Scholar snapshot at build time. The initial snapshot (909 citations, h-index 7, checked 2026-10-29) was supplied by the site owner. The source link uses `author.googlescholar` in the site configuration. Visitors make no requests to Scholar, and the metrics remain visible without JavaScript.
 
-For manual updates, edit `citations`, `h_index`, and `updated_at` (the date the values were verified, `YYYY-MM-DD` in UTC). Use the **All** column on the Scholar profile. Missing data hides the metrics block rather than showing a false zero.
+Scholar snapshot and site configuration:
 
-Automatic updates use the [SearchApi Google Scholar Author API](https://www.searchapi.io/docs/google-scholar-author). In **Settings → Secrets and variables → Actions → New repository secret**, save the SearchApi key as `SEARCHAPI_API_KEY`. The key is injected only into the refresh step; do not add it to source files or `_config.yml`.
+```text
+/zhouxibin/workspaces/zhoubay.github.io/_data/scholar.json
+/zhouxibin/workspaces/zhoubay.github.io/_config.yml
+```
+
+For manual updates, edit `citations`, `h_index`, and `updated_at` (the date the values were verified, `YYYY-MM-DD` in UTC). Use the **All** column on the Scholar profile. Missing Scholar data hides its entries and source date without hiding an available Hugging Face total. Missing values are never displayed as zero.
+
+Automatic updates use the [SearchApi Google Scholar Author API](https://www.searchapi.io/docs/google-scholar-author). In **Settings → Secrets and variables → Actions → New repository secret**, save the SearchApi key as `SEARCHAPI_API_KEY`. The key is injected only into the refresh step; do not add it to source files or the site configuration.
 
 To check the automatic updater locally:
 
 ```bash
-python3 -m pip install -r scripts/requirements-scholar.txt
-python3 -m unittest discover -s tests -p 'test_update_scholar.py'
+cd /zhouxibin/workspaces/zhoubay.github.io
+python3 -m pip install -r /zhouxibin/workspaces/zhoubay.github.io/scripts/requirements-scholar.txt
+python3 -m unittest discover -s /zhouxibin/workspaces/zhoubay.github.io/tests -p 'test_update_scholar.py'
 read -rsp 'SearchApi API Key: ' SEARCHAPI_API_KEY; printf '\n'
 export SEARCHAPI_API_KEY
-python3 scripts/update_scholar.py --output /tmp/scholar-preview.json
+python3 /zhouxibin/workspaces/zhoubay.github.io/scripts/update_scholar.py --config /zhouxibin/workspaces/zhoubay.github.io/_config.yml --output /tmp/scholar-preview.json
 unset SEARCHAPI_API_KEY
 ```
 
-Omit `--output` to update the tracked snapshot. The updater makes one SearchApi request with a 110-second timeout, no retries, redirects, or proxies. Authentication uses a Bearer header. It verifies the returned author ID and success status, then reads the English **All** column and replaces the snapshot only after both values validate. Legitimate zeroes and decreases are accepted. The verification date comes from the response creation time, converted to UTC, so a cached response is not relabeled with today’s date. Missing keys, HTTP errors, exhausted quotas, timeouts, malformed data, and write failures leave the previous values and date unchanged. There is no fallback to direct Scholar scraping or another citation database.
+Omit `--output` to update the tracked snapshot. The updater makes one SearchApi request with a 110-second timeout, no retries, redirects, or proxies. Authentication uses a Bearer header. It verifies the returned author ID and success status, then reads the English **All** column and replaces the snapshot only after both values validate. Legitimate zeroes and decreases are accepted. The verification date comes from the response creation time, converted to UTC, so a cached response is not relabeled with today's date. Missing keys, HTTP errors, exhausted quotas, timeouts, malformed data, and write failures leave the previous values and date unchanged. There is no fallback to direct Scholar scraping or another citation database.
 
-Automatic refreshes run when the last successful snapshot is at least three UTC calendar days old, using about 10 API requests per month when updates succeed. A daily check that is not yet due makes no SearchApi request; the build and deployment are skipped when neither Scholar nor Hugging Face is due. Failed refreshes are eligible again at the next daily check; manual runs always request an update and consume one additional request. SearchApi’s signup trial is a finite allowance, not a guaranteed monthly free plan. Monitor the quota in its dashboard; a 429 response requires checking the quota or rate limit.
+Automatic refreshes run when the last successful snapshot is at least three UTC calendar days old, using about 10 API requests per month when updates succeed. A daily check that is not yet due makes no SearchApi request; the build and deployment are skipped when neither Scholar nor Hugging Face is due. Failed refreshes are eligible again at the next daily check; manual runs always request an update and consume one additional request. SearchApi's signup trial is a finite allowance, not a guaranteed monthly free plan. Monitor the quota in its dashboard; a 429 response requires checking the quota or rate limit.
 
 ### Hugging Face cumulative downloads
 
-The Evolla and SaProt cards on the homepage and `/cv/` use fixed headlines ("over 1M total Hugging Face downloads" and "over 1.4M total Hugging Face downloads") with a centered cumulative count from `_data/huggingface.json`, styled like the citation panel. A small **Checked** UTC date sits below the count. Each card has a **Model** link and a **Verify (API)** link to its public `downloadsAllTime` response. Visitors make no automatic API requests; missing data hides the count and date while keeping the headline and links. A returned zero is a valid count. These headlines are editorial text and are not rewritten by the scheduled updater.
+The homepage adds **Co-developed model downloads / 参与开发模型下载量** beside citations and h-index. It displays the full cumulative total with thousands separators, plus a separate Hugging Face **Checked** date. The hero shows the combined total only; repository details stay in the maintained model registry. Scholar and Hugging Face have independent availability checks and dates. Visitors make no automatic API requests, and all metrics remain visible without JavaScript. Missing Hugging Face data hides its total and date; a returned zero is valid.
 
-`scripts/update_huggingface.py` reads the `huggingface_repo` fields in `_data/community_impact.yml`. Currently these are `westlake-repl/Evolla-10B-hf` and `westlake-repl/SaProt_650M_AF2`: the figures cover these exact repositories, not all models or variants in either project. Add another card with its explicit repo ID to track another model.
+The registry contains **16 official repositories across five model families** associated with Xibin Zhou's publications and contributions. Each exact repository ID is counted once. Official releases and variants in the registry are included; third-party derivatives, unrelated organization repositories, datasets, Spaces, and models without confirmed contribution are excluded. Adding or removing a Community Impact card does not change this registry.
 
-Each update makes one public GET per repository to `https://huggingface.co/api/models/{repo_id}?expand%5B%5D=downloadsAllTime`, with a 30-second timeout and no retries or redirects. No Hugging Face token, account secret, or SDK is required for these public repositories; standard HTTP proxy environment settings are supported. The updater reuses the existing PyYAML dependency. The API's `downloadsAllTime` field is cumulative, while `downloads` covers the last 30 days ([ModelInfo documentation](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.ModelInfo)). These are [Hugging Face download counts](https://huggingface.co/docs/hub/models-download-stats), not unique users or guaranteed full-weight downloads.
+| Model family | Repositories | Contribution or project reference |
+| --- | ---: | --- |
+| SaProt | 7 | [Official project](https://github.com/westlake-repl/SaProt) |
+| Evolla | 5 | [Paper](https://www.biorxiv.org/content/10.1101/2025.01.05.630192v4) |
+| ProTrek | 2 | [Official project](https://github.com/westlake-repl/ProTrek) |
+| Pinal | 1 | [Official project](https://github.com/westlake-repl/Denovo-Pinal) |
+| DOMINO | 1 | [Paper](https://doi.org/10.64898/2026.05.01.721929) |
 
-Both repo IDs and nonnegative integer totals must validate before the snapshot is atomically replaced. HTTP errors, rate limits, timeouts, missing fields, monthly-only responses, wrong repos, and write failures preserve the previous counts **and** date. Zeroes and decreases are accepted if returned by the API. `updated_at` records our successful query date; the API does not provide a timestamp for the counter itself, so this does not claim real-time precision. The initial snapshot was queried on 2026-11-05.
+The updater reads the explicit repository list from the registry and writes the Hugging Face snapshot:
 
-```bash
-python3 -m pip install -r scripts/requirements-scholar.txt
-python3 -m unittest discover -s tests -p 'test_*.py'
-python3 scripts/update_huggingface.py --output /tmp/huggingface-preview.json
+```text
+/zhouxibin/workspaces/zhoubay.github.io/_data/huggingface_models.yml
+/zhouxibin/workspaces/zhoubay.github.io/scripts/update_huggingface.py
+/zhouxibin/workspaces/zhoubay.github.io/_data/huggingface.json
 ```
 
-Omit `--output` to update `_data/huggingface.json`. The Pages workflow checks this snapshot's age independently of Scholar and refreshes it after three UTC calendar days (normally two requests per refresh, about 20 requests per month). A failed refresh is eligible again the following day. The static downloadable CV PDFs remain manually maintained; this updater changes the website cards only.
+The snapshot retains `models[repo_id].downloads_all_time` and `updated_at`, and adds `total_downloads_all_time`, the sum of all validated repository counts. The existing Evolla and SaProt Community Impact cards on the homepage and [CV page](https://zhoubay.github.io/cv/) continue to read the individual counts for `westlake-repl/Evolla-10B-hf` and `westlake-repl/SaProt_650M_AF2`. Their fixed editorial headlines, **Model** links, **Verify (API)** links, and per-card counts remain separate from the homepage total. Missing per-model data hides that card's count and date while keeping its headline and links.
+
+Each update makes one public GET per repository to `https://huggingface.co/api/models/{repo_id}?expand%5B%5D=downloadsAllTime`, with a 30-second timeout and no retries or redirects. No new Hugging Face token, account secret, SDK, or dependency is required; the updater reuses PyYAML and supports standard HTTP proxy environment settings. The API's `downloadsAllTime` field is cumulative, while `downloads` covers the last 30 days ([ModelInfo documentation](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.ModelInfo)). These are [Hugging Face download counts](https://huggingface.co/docs/hub/models-download-stats), not unique users or guaranteed full-weight downloads. DOMINO's model page reports that downloads are not tracked; its API currently returns zero. That zero contributes zero to this API-based total and must not be interpreted as evidence that nobody downloaded the model.
+
+All repo IDs and nonnegative integer counts must validate before the total is calculated and the complete snapshot is atomically replaced. A failure for any repository, including an HTTP error, rate limit, timeout, missing field, monthly-only response, wrong repo ID, or write failure, preserves the previous per-model counts, total **and** date. Zeroes and decreases are accepted when returned by the API. `updated_at` records our successful UTC query date; the API does not provide a timestamp for the counter itself, so the date does not claim real-time precision. The original two-model snapshot was first queried on 2026-11-05; the expanded registry defines the current total's scope.
+
+To test locally and fetch a preview without replacing the tracked snapshot:
+
+```bash
+cd /zhouxibin/workspaces/zhoubay.github.io
+python3 -m pip install -r /zhouxibin/workspaces/zhoubay.github.io/scripts/requirements-scholar.txt
+python3 -m unittest discover -s /zhouxibin/workspaces/zhoubay.github.io/tests -p 'test_*.py'
+python3 /zhouxibin/workspaces/zhoubay.github.io/scripts/update_huggingface.py --config /zhouxibin/workspaces/zhoubay.github.io/_data/huggingface_models.yml --output /tmp/huggingface-preview.json
+```
+
+Omit `--output` to replace the tracked Hugging Face snapshot. The existing Pages workflow checks its age daily, independently of Scholar, and refreshes it after **three UTC calendar days**. With all 16 repositories available, each refresh uses 16 public requests, approximately 160 requests per month. A failed refresh is eligible again the following day; a manual workflow run refreshes both sources immediately, while a push builds the stored snapshots without API requests. The static downloadable CV PDFs remain manually maintained; the updater changes the website metrics only.
 
 ### Homepage after-hours easter egg
 
