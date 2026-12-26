@@ -153,7 +153,7 @@ analytics:
   google:
     tracking_id          : G-HQ0RZENN0C
   baidu:
-    tracking_id          : "" # Public ID after hm.js? in Baidu's tracking code; empty disables Baidu.
+    tracking_id          : "41eae96ecb978c536ee184a7843e286a" # Public ID after hm.js? in Baidu's tracking code; empty disables Baidu.
 
 
 # Reading Files

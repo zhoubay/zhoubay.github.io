@@ -5,7 +5,7 @@ layout: single
 title: "Privacy Policy"
 permalink: /terms/
 description: "Privacy policy for zhoubay.github.io — analytics, cookies, and third-party services."
-last_updated: 2026-11-15
+last_updated: 2026-12-26
 author_profile: false
 classes:
   - wide
