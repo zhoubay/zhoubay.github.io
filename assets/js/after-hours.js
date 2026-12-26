@@ -1,10 +1,8 @@
 /* A tiny lake for papers that have worked hard enough. Homepage only. */
-(function () {
+window.initAfterHours = function (root) {
   'use strict';
 
   var choose = window.SiteI18n.choose;
-  var root = document.querySelector('[data-after-hours]');
-  if (!root) return;
   var stage = root.querySelector('.after-hours__stage');
   var canvas = root.querySelector('canvas');
   var context = canvas.getContext('2d');
@@ -961,6 +959,5 @@
   }
   if (motionQuery.addEventListener) motionQuery.addEventListener('change', updateMotion);
   else motionQuery.addListener(updateMotion);
-  // No-JavaScript visits keep the entire enhancement hidden.
-  root.hidden = false;
-})();
+  return openLake;
+};

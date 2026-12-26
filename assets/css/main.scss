@@ -16,6 +16,7 @@
 @import "mixins";
 @import "vendor/susy/susy";
 
+@import "text-fonts";
 @import "reset";
 @import "base";
 
@@ -36,10 +37,7 @@
 @import "sidebar";
 @import "components";
 @import "hero";
-@import "after-hours";
-@import "after-hours-toys";
-@import "after-hours-prizes";
-@import "after-hours-crew";
+@import "after-hours-toggle";
 @import "research";
 @import "publication";
 @import "talk";
@@ -50,6 +48,8 @@
 @import "vendor/font-awesome/fontawesome";
 @import "vendor/font-awesome/solid";
 @import "vendor/font-awesome/brands";
+{% include_relative academicons.css %}
+@import "icon-subsets";
 @import "vendor/magnific-popup/magnific-popup";
 @import "print";
 @import "i18n";

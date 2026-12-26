@@ -1,0 +1,75 @@
+<script>
+(function () {
+  'use strict';
+
+  var root = document.querySelector('[data-after-hours]');
+  if (!root || !window.SiteI18n || !root.querySelector('canvas').getContext('2d')) return;
+  var toggle = root.querySelector('.after-hours__toggle');
+  var english = toggle.querySelector('[lang="en"]');
+  var chinese = toggle.querySelector('[lang="zh-CN"]');
+  var initialEnglish = english.textContent;
+  var initialChinese = chinese.textContent;
+  var loading = false;
+  var cancelled = false;
+
+  function restoreLabel() {
+    toggle.removeAttribute('aria-busy');
+    english.textContent = initialEnglish;
+    chinese.textContent = initialChinese;
+  }
+
+  function load(element) {
+    return new Promise(function (resolve, reject) {
+      element.onload = resolve;
+      element.onerror = reject;
+      document.head.appendChild(element);
+    });
+  }
+
+  function cancel(event) {
+    if (event.key !== 'Escape') return;
+    cancelled = true;
+    restoreLabel();
+  }
+
+  function activate() {
+    cancelled = false;
+    toggle.setAttribute('aria-busy', 'true');
+    english.textContent = 'Loading…';
+    chinese.textContent = '加载中…';
+    if (loading) return;
+    loading = true;
+    document.addEventListener('keydown', cancel);
+
+    var style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = "{{ '/assets/css/after-hours.css' | relative_url }}?v={{ site.time | date: '%s' }}";
+    var script = document.createElement('script');
+    script.src = "{{ '/assets/js/after-hours-bundle.js' | relative_url }}?v={{ site.time | date: '%s' }}";
+
+    function retry() {
+      document.removeEventListener('keydown', cancel);
+      toggle.removeAttribute('aria-busy');
+      style.remove();
+      script.remove();
+      loading = false;
+      if (!cancelled) {
+        english.textContent = 'Retry';
+        chinese.textContent = '重试';
+      }
+    }
+
+    Promise.all([load(style), load(script)]).then(function () {
+      if (!window.initAfterHours) return retry();
+      document.removeEventListener('keydown', cancel);
+      restoreLabel();
+      var openLake = window.initAfterHours(root);
+      toggle.removeEventListener('click', activate);
+      if (!cancelled) openLake();
+    }, retry);
+  }
+
+  toggle.addEventListener('click', activate);
+  root.hidden = false;
+})();
+</script>

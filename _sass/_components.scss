@@ -33,33 +33,21 @@
   }
 }
 
-.fade-in {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.55s ease, transform 0.55s ease;
-
-  &.visible {
-    opacity: 1;
-    transform: translateY(0);
+@keyframes section-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
   }
 }
 
-.no-js .fade-in {
-  opacity: 1;
-  transform: none;
-  transition: none;
+@media screen and (prefers-reduced-motion: no-preference) {
+  .fade-in.visible {
+    animation: section-reveal 0.55s ease;
+  }
 }
 
 #engineering {
   scroll-margin-top: calc(#{$masthead-height} + 1rem);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fade-in {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
 }
 
 /* Journal tags */

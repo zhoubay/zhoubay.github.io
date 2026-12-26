@@ -355,6 +355,10 @@ body.layout--home {
 }
 
 // The homepage portrait shares a row with the biography on larger screens.
+.no-js .about-profile > noscript {
+  display: contents;
+}
+
 .about-profile {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

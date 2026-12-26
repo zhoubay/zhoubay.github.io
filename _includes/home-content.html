@@ -5,10 +5,14 @@
     {% include section-header.html title="About" %}
     <div class="about-profile{% if content_data.about.photo %} about-profile--with-photo{% endif %}">
       {% if content_data.about.photo %}
+      {% capture about_photo %}
       <img class="about-profile__photo"
            src="{{ content_data.about.photo | locale_url: page.lang | relative_url | escape }}"
            alt="{{ content_data.about.photo_alt | escape }}"
            width="1122" height="1402" loading="lazy" decoding="async">
+      {% endcapture %}
+      <template data-deferred-image>{{ about_photo }}</template>
+      <noscript>{{ about_photo }}</noscript>
       {% endif %}
       <div class="about-block">
         {% if site.author.googlescholar %}

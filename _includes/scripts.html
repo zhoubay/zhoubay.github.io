@@ -1,7 +1,7 @@
 <script src="{{ base_path }}/assets/js/i18n.js"></script>
 <script src="{{ base_path }}/assets/js/language-switcher.js" defer></script>
-<script src="{{ base_path }}/assets/js/main.min.js"></script>
-<script src="{{ base_path }}/assets/js/site-reveal.js" defer></script>
+<script src="{{ base_path }}/assets/js/main.min.js"{% if page.layout == "home" %} defer{% endif %}></script>
+<script src="{{ base_path }}/assets/js/site-reveal.js?v={{ site.time | date: '%s' }}" defer></script>
 {% if page.toc %}
 <script src="{{ base_path }}/assets/js/blog-toc.js" defer></script>
 <script src="{{ base_path }}/assets/js/blog-tables.js" defer></script>
@@ -13,8 +13,5 @@
 {% if page.layout == "home" %}
 <script src="{{ base_path }}/assets/js/metric-tooltips.js" defer></script>
 <script src="{{ base_path }}/assets/js/sports-awards-gallery.js?v={{ site.time | date: '%s' }}" defer></script>
-<script src="{{ base_path }}/assets/js/rowing-crew.js?v={{ site.time | date: '%s' }}" defer></script>
-<script src="{{ base_path }}/assets/js/lake-prizes.js?v={{ site.time | date: '%s' }}" defer></script>
-<script src="{{ base_path }}/assets/js/lake-prize-effects.js?v={{ site.time | date: '%s' }}" defer></script>
-<script src="{{ base_path }}/assets/js/after-hours.js?v={{ site.time | date: '%s' }}" defer></script>
+{% include after-hours-loader.html %}
 {% endif %}

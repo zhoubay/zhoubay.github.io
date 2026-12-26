@@ -96,6 +96,18 @@
   }
 }
 
+// The navigation script measures every link before moving overflow into
+// the menu. Keep those widths measurable without flashing a second row.
+.js .layout--home .greedy-nav > button:not([count]) {
+  visibility: hidden;
+
+  @media (max-width: 600px) {
+    + .visible-links li:not(.masthead__menu-item--lg) {
+      visibility: hidden;
+    }
+  }
+}
+
 .masthead__menu-item {
   display: block;
   list-style-type: none;

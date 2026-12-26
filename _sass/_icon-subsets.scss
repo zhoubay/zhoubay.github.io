@@ -1,0 +1,29 @@
+// Load after the original Font Awesome and Academicons faces. Browsers use
+// these small WOFF2 files for current icons and the originals for other glyphs.
+// Derived from Font Awesome Free 6.5.2 and Academicons 1.9.4 (SIL OFL 1.1).
+// The renamed files include the original notices and font license.
+@font-face {
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  font-display: block;
+  src: url('../webfonts/site-solid.woff2') format('woff2');
+  unicode-range: U+F017, U+F02C, U+F03E, U+F060, U+F061, U+F07C, U+F084,
+    U+F09E, U+F0C1, U+F0E0, U+F110, U+F121, U+F133, U+F143, U+F15C,
+    U+F19C, U+F1AB, U+F35D, U+F3C5, U+F5A2;
+}
+
+@font-face {
+  font-family: 'Font Awesome 6 Brands';
+  font-weight: 400;
+  font-display: block;
+  src: url('../webfonts/site-brands.woff2') format('woff2');
+  unicode-range: U+E61B, U+F08C, U+F09A, U+F09B;
+}
+
+@font-face {
+  font-family: 'Academicons';
+  font-weight: 400;
+  font-display: block;
+  src: url('../webfonts/site-academic.woff2') format('woff2');
+  unicode-range: U+E9D4, U+E9D9;
+}
