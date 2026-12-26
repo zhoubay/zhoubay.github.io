@@ -162,10 +162,11 @@ canvas.onpointermove=e=>{
  const x=e.clientX-drag.x,y=e.clientY-drag.y;
  if(!drag.moved&&hypot(x,y)<5)return;
  drag.moved=true;
- const f=2*Math.atan(cam[5])/innerWidth;
  // A finger steers the view. A mouse still grabs and drags the scene.
- cam[3]=drag.a+(e.pointerType==='touch'?x:-x)*f;
- cam[4]=clamp(drag.b+y*f,-1.36,1.34);paint()
+ const direction=e.pointerType==='touch'?1:-1;
+ const scale=direction*2*Math.atan(cam[5])/innerWidth;
+ cam[3]=drag.a+x*scale;
+ cam[4]=clamp(drag.b-y*scale,-1.36,1.34);paint()
 };
 canvas.onpointerleave=()=>{$('hover').textContent=''};
 canvas.onpointerup=e=>{
