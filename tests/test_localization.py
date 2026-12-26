@@ -102,11 +102,26 @@ class LocalizationTests(unittest.TestCase):
         self.pair(research, zh_body='<h2 id="models">Models</h2><a href="#models">Section</a>')
         self.assertEqual(localization.check_build(self.root, self.site, [home, research]), [])
 
+    def test_museum_hashes_must_be_four_digit_exhibit_numbers_in_either_language(self):
+        home = self.source()
+        museum = self.source("page.museum", "/museum/")
+        self.pair(museum)
+        self.pair(home, '<a href="/museum/#0001">First</a>',
+                  '<a href="/zh/museum/#0010">计算器</a><a href="/zh/museum/#1100">最后一件</a>')
+        self.assertEqual(localization.check_build(self.root, self.site, [home, museum]), [])
+        for href in ("/museum/#0000", "/museum/#1101", "/zh/museum/#10", "/zh/museum/#001a", "/zh/#0010"):
+            with self.subTest(href=href):
+                url = home.zh_url if href.startswith("/zh/") else home.url
+                link = f'<a href="{href}">Bad</a>'
+                self.pair(home, en_body=link if url == home.url else "", zh_body=link if url == home.zh_url else "")
+                errors = localization.check_build(self.root, self.site, [home, museum])
+                self.assertEqual(errors, [f"{url}: missing link fragment: {href}"])
+
     def test_language_mismatch_bad_switch_and_missing_fragment_are_detected(self):
         source = self.source()
         self.pair(source, zh_body='<a href="#missing">Missing</a>')
         path = self.output_path(source.zh_url)
-        self.write(path, path.read_text().replace('lang="zh-CN"', 'lang="en"').replace('data-lang="en"', 'data-lang="wrong"'))
+        self.write(path, path.read_text(encoding="utf-8").replace('lang="zh-CN"', 'lang="en"').replace('data-lang="en"', 'data-lang="wrong"'))
         errors = localization.check_build(self.root, self.site, [source])
         self.assertTrue(any("html lang must be zh-CN" in error for error in errors))
         self.assertTrue(any("incorrect en language switch" in error for error in errors))
@@ -137,9 +152,9 @@ class LocalizationTests(unittest.TestCase):
         self.listing(source, "/publications/", "pub-card")
         self.assertEqual(localization.check_build(self.root, self.site, [source]), [])
         detail = self.output_path(source.zh_url)
-        self.write(detail, detail.read_text().replace("@article{example}", "@article{changed}"))
+        self.write(detail, detail.read_text(encoding="utf-8").replace("@article{example}", "@article{changed}"))
         listing = self.output_path("/zh/publications/")
-        self.write(listing, listing.read_text() * 2)
+        self.write(listing, listing.read_text(encoding="utf-8") * 2)
         errors = localization.check_build(self.root, self.site, [source])
         self.assertTrue(any("bibtex differs" in error for error in errors))
         self.assertTrue(any("expected 1 distinct pub-card entries" in error for error in errors))
@@ -152,13 +167,23 @@ class LocalizationTests(unittest.TestCase):
         self.write(self.site / "feed.xml", '<feed xmlns="http://www.w3.org/2005/Atom"><entry><link rel="alternate" href="https://example.test/blog/example/" /></entry></feed>')
         self.assertEqual(localization.check_build(self.root, self.site, [source]), [])
         original = self.output_path(source.url)
-        self.write(original, original.read_text().replace('</head>', '<link rel="alternate" hreflang="en" href="/blog/example/"></head>'))
+        self.write(original, original.read_text(encoding="utf-8").replace('</head>', '<link rel="alternate" hreflang="en" href="/blog/example/"></head>'))
         self.write(self.site / "sitemap.xml", '<urlset><url><loc>https://example.test/blog/example/</loc></url></urlset>')
         errors = localization.check_build(self.root, self.site, [source])
         self.assertTrue(any("incorrectly advertises an English translation" in error for error in errors))
         self.assertTrue(any("duplicate English-interface Chinese blog URL" in error for error in errors))
         self.assertTrue(any("Chinese blog canonical URL is missing" in error for error in errors))
 
+    def test_bilingual_blog_needs_translated_excerpt_and_body_while_chinese_posts_share_text(self):
+        self.source("post.guide", "/blog/guide/", "_posts", content_lang="en", excerpt="Guide")
+        self.source("post.original", "/blog/original/", "_posts", content_lang="zh-CN", excerpt="原文")
+        translations = {"post.guide": {"title": "指南", "content": " "}, "post.original": {"title": "原文"}}
+        self.translations(translations)
+        self.assertEqual(localization.check_sources(self.root)[1],
+                         ["post.guide: missing Chinese excerpt", "post.guide: missing Chinese body"])
+        translations["post.guide"].update(excerpt="简介", content="正文")
+        self.translations(translations)
+        self.assertEqual(localization.check_sources(self.root)[1], [])
 
     def test_editorial_figure_explanations_and_badges_are_allowed(self):
         self.source()

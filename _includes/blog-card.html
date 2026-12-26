@@ -13,7 +13,7 @@
     {% endif %}
   </p>
   {% endif %}
-  {% if page.lang != 'zh-CN' %}<p class="article-language-notice">{{ 'Chinese only' | t: page.lang }}</p>{% endif %}
+  {% if page.lang != 'zh-CN' and include.locale == 'zh-CN' %}<p class="article-language-notice">{{ 'Chinese only' | t: page.lang }}</p>{% endif %}
   {% if include.excerpt %}
   <p class="blog-card__excerpt">{{ include.excerpt | strip_html | truncate: 280 }}</p>
   {% endif %}

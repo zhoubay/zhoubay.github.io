@@ -1,0 +1,92 @@
+---
+lang: en
+translation_key: page.museum
+title: Computer History Museum
+description: "Explore my 3D recreation of the Computer History Museum. Visit 19 galleries and try interactive exhibits, from punched cards to the Apollo guidance computer."
+layout: null
+permalink: /museum/
+sitemap: false
+---
+<!doctype html>
+<html lang="{{ page.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102734">
+{% include seo.html %}
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23102734'/%3E%3Cpath d='M6 25V10l10-5 10 5v15h-4V13l-6-3-6 3v12M14 25V14h4v11' fill='%23ffae6b'/%3E%3C/svg%3E">
+{% assign assets = '/assets/museum' | relative_url %}
+<link rel="stylesheet" href="{{ assets }}/main.css">
+<script defer src="{{ assets }}/layout.js"></script>
+<script defer src="{{ assets }}/render.js"></script>
+<script defer src="{{ assets }}/world.js"></script>
+<script defer src="{{ assets }}/app.js"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="mapico" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15"/></symbol>
+<symbol id="searchico" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="7.2"/><path d="m16 16 5 5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M4 15v5h5"/></symbol>
+<symbol id="helpico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.85 2.85 0 0 1 5.65.5c0 2.35-2.85 2.15-2.85 4.12M12 17h.01"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="read" viewBox="0 0 24 24"><path d="M12 6C8 3 5 4 2 4v15c4-.6 7.5 0 10 2 2.5-2 6-2.6 10-2V4c-3 0-6-1-10 2v15"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="homeico" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8m-17-2v12h5v-7h4v7h5V9"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+</defs></svg>
+<main id="walk">
+  <canvas id="world" tabindex="0" aria-label="{{ '3D museum. Move with WASD and look around with the arrow keys. Select an exhibit or a gallery panel.' | t: page.lang }}"></canvas>
+  <div class="shade"></div>
+  <header class="bar">
+    <a class="glass" id="exit" href="{{ '/blog/computer-history-museum/' | locale_url: page.lang | relative_url }}" aria-label="{{ 'Back to the guide' | t: page.lang }}" title="{{ 'Back to the guide' | t: page.lang }}">
+      <svg aria-hidden="true"><use href="#go"/></svg>
+    </a>
+    <h1>
+      <button id="brand" aria-label="{{ 'Return to the lobby' | t: page.lang }}" title="{{ 'Return to the lobby' | t: page.lang }}">
+        <svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="10" fill="#ff9b59"/><g stroke="#102734" stroke-width="3.6" stroke-linejoin="round"><path d="M9 34V15l13-6 13 6v19M15 34V19l7-3 7 3v15M22 22v12"/></g></svg>
+        <span><span class="page__title">{{ page.title }}</span><small>{% if page.lang == 'zh-CN' %}COMPUTER HISTORY MUSEUM{% else %}REVOLUTION　/　3D TOUR{% endif %}</small></span>
+      </button>
+    </h1>
+    <nav>
+      <div class="language-switcher">
+        <a class="glass lang" lang="en" data-lang="en" hreflang="en" href="{{ page.alternate_urls.en | relative_url }}" aria-label="Switch to English" title="Switch to English" {% if page.lang == 'en' %}hidden{% else %}id="language"{% endif %}>EN</a>
+        <a class="glass lang" lang="zh-CN" data-lang="zh-CN" hreflang="zh-CN" href="{{ page.alternate_urls['zh-CN'] | relative_url }}" aria-label="切换到中文" title="切换到中文" {% if page.lang == 'zh-CN' %}hidden{% else %}id="language"{% endif %}>中文</a>
+      </div>
+      <button id="find" class="glass" aria-label="{{ 'Search' | t: page.lang }}" title="{{ 'Search' | t: page.lang }} (F)"><svg><use href="#searchico"/></svg><span>{{ 'Search' | t: page.lang }}</span><kbd>F</kbd></button>
+      <button id="atlas" class="glass" title="{{ 'Map' | t: page.lang }} (M)" aria-label="{{ 'Map' | t: page.lang }}"><svg><use href="#mapico"/></svg><span>{{ 'Map' | t: page.lang }}</span></button>
+      <button id="help" class="glass" aria-label="{{ 'Visitor guide' | t: page.lang }}" title="{{ 'Visitor guide' | t: page.lang }}"><svg><use href="#helpico"/></svg></button>
+      <button id="fullscreen" class="glass" aria-label="{{ 'Full screen' | t: page.lang }}" title="{{ 'Full screen' | t: page.lang }}"><svg><use href="#expand"/></svg></button>
+    </nav>
+  </header>
+  <div class="notice" id="notice" role="status"></div>
+  <div id="sight"></div><div id="hover"></div>
+  <div id="stick" aria-label="{{ 'Drag to move' | t: page.lang }}"><i></i></div>
+  <div id="bottom">
+    <button id="where" aria-label="{{ 'Current location. Open map' | t: page.lang }}"><span id="number">00</span><span><small id="whereSmall">{{ 'You are here' | t: page.lang }}</small><b id="whereName">{{ 'Lobby' | t: page.lang }}</b></span></button>
+    <div id="actions">
+      <button id="intro" class="glass"><svg><use href="#read"/></svg><span>{{ 'Lobby guide' | t: page.lang }}</span></button>
+      <button id="next"><span>{{ 'Enter museum' | t: page.lang }}</span><svg><use href="#go"/></svg></button>
+    </div>
+    <div id="hint"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> {{ 'Move' | t: page.lang }}</span><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> {{ 'Look' | t: page.lang }}</span></div>
+  </div>
+  <div id="mobileHint">{{ 'Move with the stick · Swipe to look · Tap to explore' | t: page.lang }}</div>
+  <div id="load" role="status">{{ 'Opening the lobby…' | t: page.lang }}</div>
+  <noscript><style>#load{display:none}</style><div class="notice">{{ 'Enable JavaScript to visit the museum.' | t: page.lang }}</div></noscript>
+</main>
+<dialog id="overlay" aria-label="{{ 'Interactive guide' | t: page.lang }}"></dialog>
+<template id="walkthrough">
+  <a class="u-link" href="{{ '/blog/computer-history-museum/' | locale_url: page.lang | relative_url }}" target="_blank" rel="noopener">{{ 'How to play' | t: page.lang }} ↗</a>
+</template>
+<template id="load-error">
+  {{ 'The lobby could not load. Try a newer browser or reload the page.' | t: page.lang }}<br>
+  <a href="{{ page.url | relative_url }}">{{ 'Try again' | t: page.lang }}</a>
+</template>
+<script>
+addEventListener('load', function () {
+  setTimeout(function () {
+    document.getElementById('load')?.replaceChildren(document.getElementById('load-error').content);
+  }, 3500);
+});
+</script>
+</body>
+</html>

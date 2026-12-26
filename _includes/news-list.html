@@ -1,7 +1,26 @@
 <ul class="news-list fade-in">
   {% for item in content_data.news %}
   <li class="news-list__item" data-date="{{ item.date }}">
+    {% if item.guide %}
+    {% assign tour_url = item.url | locale_url: page.lang | relative_url %}
+    <div class="news-tour">
+      <div>
+        <h3>{{ item.title | escape }}</h3>
+        <p class="news-list__text">{{ item.text | escape }}</p>
+        <div class="news-tour__links">
+          <a class="btn" href="{{ tour_url }}">{{ 'Enter museum' | t: page.lang }} <span aria-hidden="true">→</span></a>
+          <a href="{{ item.guide | locale_url: page.lang | relative_url }}">{{ 'How to play' | t: page.lang }}</a>
+        </div>
+      </div>
+      <a class="news-tour__preview" href="{{ tour_url }}" aria-label="{{ item.title | escape }}">
+        {% capture preview %}<img src="{{ item.image | relative_url }}" width="720" height="405" alt="" loading="lazy" decoding="async">{% endcapture %}
+        <template data-deferred-image>{{ preview }}</template>
+        <noscript>{{ preview }}</noscript>
+      </a>
+    </div>
+    {% else %}
     <p class="news-list__text">{% if item.emoji %}<span aria-hidden="true">{{ item.emoji | escape }}</span> {% endif %}{{ item.text | markdownify | remove: "<p>" | remove: "</p>" }}</p>
+    {% endif %}
   </li>
   {% endfor %}
 </ul>

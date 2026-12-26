@@ -157,7 +157,8 @@ def check_sources(root: Path) -> tuple[list[Source], list[str]]:
             errors.append(f"{source.key}: translated fact is not allowed: {field}")
         for field in sorted(set(translated) - TRANSLATED_FIELDS - FACT_FIELDS):
             errors.append(f"{source.key}: unknown translation field: {field}")
-        if not isinstance(translated.get("title"), str) or not translated["title"].strip():
+        translated_text = {key for key, value in translated.items() if isinstance(value, str) and value.strip()}
+        if "title" not in translated_text:
             errors.append(f"{source.key}: missing Chinese title")
         if source.path.parent.name == "_publications" and source.metadata.get("authors_full"):
             authors = source.metadata["authors_full"]
@@ -167,11 +168,13 @@ def check_sources(root: Path) -> tuple[list[Source], list[str]]:
                 for name in authors
             ):
                 errors.append(f"{source.key}: authors_full must contain complete ordered names")
-        if source.path.parent.name in {"_publications", "_talks"}:
+        if source.path.parent.name in {"_publications", "_talks"} or (
+            source.path.parent.name == "_posts" and not source.chinese_body
+        ):
             for field in ("excerpt", "summary"):
-                if source.metadata.get(field) and not translated.get(field):
+                if source.metadata.get(field) and field not in translated_text:
                     errors.append(f"{source.key}: missing Chinese {field}")
-            if source.body.strip() and not translated.get("content"):
+            if source.body.strip() and "content" not in translated_text:
                 errors.append(f"{source.key}: missing Chinese body")
         if source.chinese_body and "content" in translated:
             errors.append(f"{source.key}: Chinese blog body must remain shared")
@@ -376,12 +379,11 @@ def check_build(root: Path, site: Path, sources: list[Source]) -> list[str]:
                     if source.metadata.get(field) and (not en.region(identifier) or en.region(identifier) != zh.region(identifier)):
                         errors.append(f"{source.zh_url}: {field} differs from the original or is missing")
 
-    # Verify all Chinese page links, including fragments; same-origin absolute URLs count.
-    for source in sources:
-        url = source.zh_url
+    # Check both editions, including fragments and same-origin absolute URLs.
+    def check_links(source, url):
         document = page(url)
         if document is None:
-            continue
+            return
         for attrs, ancestors in document.anchors:
             target = local_target(attrs["href"], url, origin, baseurl)
             if target is None:
@@ -394,15 +396,25 @@ def check_build(root: Path, site: Path, sources: list[Source]) -> list[str]:
             if translated.get("title") and ancestors & title_classes and not short_project_name:
                 if document.link_text(attrs) != normalize_text(translated["title"]):
                     errors.append(f"{url}: Chinese card title is untranslated or incorrect: {attrs['href']}")
-            if "language-switcher" not in ancestors and normalized_path(path) in english_urls:
+            if url == source.zh_url and "language-switcher" not in ancestors and normalized_path(path) in english_urls:
                 errors.append(f"{url}: Chinese link points to English page: {attrs['href']}")
             destination = resolve_output(site, path)
             if destination is None:
                 errors.append(f"{url}: broken internal link: {attrs['href']}")
             elif fragment and (destination.suffix in {".html", ""}):
                 target_page = page(path)
-                if target_page and fragment not in target_page.ids:
+                # The museum opens exhibits by four-digit hash in app.js, without a DOM id.
+                exhibit = (
+                    normalized_path(path) in {"/museum", "/zh/museum"}
+                    and re.fullmatch(r"[0-9]{4}", fragment)
+                    and 1 <= int(fragment) <= 1100
+                )
+                if target_page and fragment not in target_page.ids and not exhibit:
                     errors.append(f"{url}: missing link fragment: {attrs['href']}")
+
+    for source in sources:
+        check_links(source, source.url)
+        check_links(source, source.zh_url)
 
     for folder, list_url, card in (("_publications", "/publications/", "pub-card"), ("_talks", "/talks/", "talk-card"), ("_posts", "/blog/", "blog-card")):
         members = [source for source in sources if source.path.parent.name == folder]

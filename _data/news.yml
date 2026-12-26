@@ -1,3 +1,15 @@
+- date: "Dec 26, 2026"
+  title: "Computer History Museum in 3D"
+  text: "I built a virtual museum with 19 galleries and 1,100 exhibits. Try reading a punched card or testing the lights on the Apollo keypad."
+  url: /museum/
+  guide: /blog/computer-history-museum/
+  image: /images/museum/tour.webp
+  i18n:
+    zh:
+      date: 2026年12月26日
+      title: 计算机历史博物馆 · 三维漫游
+      text: 我把美国计算机历史博物馆搬进了浏览器。19 个展区、1,100 件展品，你可以试着读一张穿孔卡，或给阿波罗飞船的键盘做一次灯光自检。
+      image: /images/museum/tour-zh.webp
 - date: "Nov 14, 2026"
   i18n:
     zh:

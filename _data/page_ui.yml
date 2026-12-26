@@ -25,6 +25,8 @@ See a map of all the places I've given a talk!: 查看我作过报告的地点
 No teaching entries are listed yet.: 暂无教学记录。
 View CV: 查看简历
 blog: 博客
+computer-history: 计算机史
+interactive: 互动体验
 hypothesis: 假设
 claims: 科学命题
 protein-function: 蛋白质功能
@@ -42,3 +44,24 @@ X (formerly Twitter): X（原 Twitter）
 LLM site summary: 面向大语言模型的网站摘要
 bioRxiv · Nature (under review): bioRxiv · Nature 审稿中
 bioRxiv (under review at Nature): bioRxiv（Nature 审稿中）
+Enter museum: 进入展馆
+How to play: 玩法指南
+Back to the guide: 返回玩法指南
+Return to the lobby: 返回序厅
+Map: 展馆地图
+Visitor guide: 参观帮助
+Full screen: 全屏
+Drag to move: 拖动摇杆行走
+Current location. Open map: 当前位置，打开地图
+You are here: 当前位置
+Lobby: 序厅
+Lobby guide: 序厅导读
+Move: 移动
+Look: 视角
+Move with the stick · Swipe to look · Tap to explore: 左侧摇杆行走　·　滑动转向　·　点击探索
+3D museum. Move with WASD and look around with the arrow keys. Select an exhibit or a gallery panel.: 三维展馆。用 WASD 移动，方向键控制视角。点击展品或入口展板。
+Interactive guide: 互动导览
+Opening the lobby…: 正在进入序厅…
+The lobby could not load. Try a newer browser or reload the page.: 未能打开序厅。请换用新版浏览器或重新加载页面。
+Try again: 重新进入
+Enable JavaScript to visit the museum.: 请在浏览器中开启 JavaScript 以后参观。

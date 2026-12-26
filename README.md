@@ -22,6 +22,8 @@ Ph.D. candidate in Computer Science at [Westlake University](https://www.westlak
 | `_data/cv.yml` | Education, experience, skills |
 | `_pages/talks.html` | Talks |
 | `_pages/blog.html` | Blog post list |
+| `_pages/museum.html` | Full-screen museum at `/museum/` and `/zh/museum/` |
+| `assets/museum/` | Shared 3D renderer, gallery data, models, lessons and animations |
 | `_posts/` | Blog posts (`YYYY-MM-DD-slug.md`; `categories: [blog]`) |
 | `_includes/pub-card.html` | Shared publication card component |
 | `_includes/render-pub-card.html` | Maps a `_publications` doc to `pub-card` (optional field overrides) |
@@ -199,7 +201,9 @@ Both languages are generated in one normal Jekyll build by the local localizatio
 
 Content translations use per-record `i18n.zh` overlays. Page metadata and translated Markdown are keyed by the source document's unique `translation_key` (`page.*`, `publication.*`, `talk.*`, or `post.*`). Shared templates read `content_data`; `t`, `localize_doc`, `locale_url`, and `localized_date` provide UI labels, translated record views, internal links, and displayed dates. For a new page, add its translation and explicit permalink together. Translations must not copy shared factual fields. Do not add generated Chinese pages to the source tree.
 
-The three existing Chinese blog posts keep one source body. Their English interface explicitly identifies the Chinese-only article, and both interface URLs canonicalize to the Chinese version. The sitemap includes the Chinese article once; the Atom feed keeps its existing entries and URLs with the actual body language. A future English article translation will need a separate translated body and a corresponding update to this explicit exception.
+For bilingual posts, keep the English body in `_posts/` and add the Chinese title, excerpt and Markdown body (`content: |`) under the same key in `_data/page_translations.yml`. The museum walkthrough uses `post.computer-history-museum`. The three original posts with `content_lang: zh-CN` share one body and use the Chinese canonical URL. The English blog index identifies those posts as Chinese only.
+
+The museum runs independently of the homepage scripts. Update its files in `assets/museum/` and preserve the relative paths used by the loaders. Both languages share these files. Use `{{ '/museum/' | locale_url: page.lang | relative_url }}#0091` in a post to open exhibit 0091 in the reader's language. The tour supports four-digit exhibit numbers from 0001 through 1100.
 
 Original images, certificates, posters, and PDFs are retained. Chinese image captions explain embedded English text; the existing English and Chinese CV downloads remain available.
 
