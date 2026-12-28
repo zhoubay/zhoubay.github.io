@@ -1,51 +1,51 @@
 {
-  "updated_at": "2026-12-25",
-  "total_downloads_all_time": 3433416,
+  "updated_at": "2026-12-28",
+  "total_downloads_all_time": 3434995,
   "models": {
     "westlake-repl/SaProt_650M_AF2": {
-      "downloads_all_time": 1542749
+      "downloads_all_time": 1543676
     },
     "westlake-repl/SaProt_650M_PDB": {
-      "downloads_all_time": 445128
+      "downloads_all_time": 445246
     },
     "westlake-repl/SaProt_35M_AF2": {
-      "downloads_all_time": 259703
+      "downloads_all_time": 259857
     },
     "westlake-repl/SaProt_35M_AF2_seqOnly": {
-      "downloads_all_time": 77301
+      "downloads_all_time": 77312
     },
     "westlake-repl/SaProt_650M_AF2_inverse_folding": {
-      "downloads_all_time": 2196
+      "downloads_all_time": 2222
     },
     "westlake-repl/SaProt_1.3B_AF2": {
-      "downloads_all_time": 5761
+      "downloads_all_time": 5875
     },
     "westlake-repl/SaProt_1.3B_AFDB_OMG_NCBI": {
-      "downloads_all_time": 8413
+      "downloads_all_time": 8441
     },
     "westlake-repl/Evolla-10B": {
-      "downloads_all_time": 241
+      "downloads_all_time": 244
     },
     "westlake-repl/Evolla-10B-hf": {
-      "downloads_all_time": 1085944
+      "downloads_all_time": 1086103
     },
     "westlake-repl/Evolla-10B-DPO": {
-      "downloads_all_time": 133
+      "downloads_all_time": 135
     },
     "westlake-repl/Evolla-10B-DPO-hf": {
-      "downloads_all_time": 418
+      "downloads_all_time": 421
     },
     "westlake-repl/Evolla-80B": {
-      "downloads_all_time": 71
+      "downloads_all_time": 73
     },
     "westlake-repl/ProTrek_35M": {
-      "downloads_all_time": 713
+      "downloads_all_time": 725
     },
     "westlake-repl/ProTrek_650M": {
-      "downloads_all_time": 3860
+      "downloads_all_time": 3873
     },
     "westlake-repl/Pinal": {
-      "downloads_all_time": 785
+      "downloads_all_time": 792
     },
     "westlake-repl/DOMINO": {
       "downloads_all_time": 0
