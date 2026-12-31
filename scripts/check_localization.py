@@ -27,7 +27,7 @@ TEXT_FIELDS = {
     "title", "description", "text", "summary", "subtitle", "slogan", "lede",
     "bio", "location", "employer", "name", "detail", "period", "date_label",
     "date", "intro", "caption", "alt", "photo_alt", "label", "link_label",
-    "sport", "award", "division", "event", "badge",
+    "sport", "award", "division", "event", "badge", "guide_label",
 }
 # These are model names, publication names, and identifiers rather than prose.
 PROPER_NAMES = {
@@ -297,6 +297,9 @@ def normalized_path(url: str) -> str:
 
 
 def local_target(href: str, current: str, origin: str, baseurl: str = "") -> tuple[str, str] | None:
+    # This project site shares our GitHub Pages host but is built by zhoubay/hack-af.
+    if href == "https://zhoubay.github.io/hack-af/":
+        return None
     target = urlsplit(urljoin(origin + baseurl + current, href))
     if target.scheme not in {"http", "https"} or target.netloc != urlsplit(origin).netloc:
         return None

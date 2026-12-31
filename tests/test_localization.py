@@ -102,6 +102,13 @@ class LocalizationTests(unittest.TestCase):
         self.pair(research, zh_body='<h2 id="models">Models</h2><a href="#models">Section</a>')
         self.assertEqual(localization.check_build(self.root, self.site, [home, research]), [])
 
+    def test_only_the_independently_deployed_leaderboard_is_external(self):
+        origin = "https://zhoubay.github.io"
+        for page in ("/", "/zh/", "/cv/", "/zh/cv/"):
+            self.assertIsNone(localization.local_target(origin + "/hack-af/", page, origin))
+            for path in ("/hack-af/missing", "/hack-af-typo/", "/museum/"):
+                self.assertEqual(localization.local_target(origin + path, page, origin), (path, ""))
+
     def test_museum_hashes_must_be_four_digit_exhibit_numbers_in_either_language(self):
         home = self.source()
         museum = self.source("page.museum", "/museum/")

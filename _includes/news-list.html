@@ -2,17 +2,18 @@
   {% for item in content_data.news %}
   <li class="news-list__item" data-date="{{ item.date }}">
     {% if item.guide %}
-    {% assign tour_url = item.url | locale_url: page.lang | relative_url %}
+    {% assign feature_url = item.url | locale_url: page.lang | relative_url %}
+    {% assign guide_url = item.guide | locale_url: page.lang | relative_url %}
     <div class="news-tour">
       <div>
         <h3>{{ item.title | escape }}</h3>
         <p class="news-list__text">{{ item.text | escape }}</p>
         <div class="news-tour__links">
-          <a class="btn" href="{{ tour_url }}">{{ 'Enter museum' | t: page.lang }} <span aria-hidden="true">→</span></a>
-          <a href="{{ item.guide | locale_url: page.lang | relative_url }}">{{ 'How to play' | t: page.lang }}</a>
+          <a class="btn" href="{{ feature_url | escape }}"{% if item.url contains '://' %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label | escape }} <span aria-hidden="true">→</span></a>
+          <a href="{{ guide_url | escape }}"{% if item.guide contains '://' %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.guide_label | escape }}</a>
         </div>
       </div>
-      <a class="news-tour__preview" href="{{ tour_url }}" aria-label="{{ item.title | escape }}">
+      <a class="news-tour__preview" href="{{ feature_url | escape }}"{% if item.url contains '://' %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="{{ item.title | escape }}">
         {% capture preview %}<img src="{{ item.image | relative_url }}" width="720" height="405" alt="" loading="lazy" decoding="async">{% endcapture %}
         <template data-deferred-image>{{ preview }}</template>
         <noscript>{{ preview }}</noscript>

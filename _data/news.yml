@@ -1,13 +1,33 @@
+- date: "Dec 29, 2026"
+  title: "Hack-AF · Building an expert system with AI agents"
+  text: "I started Hack-AF to build a predictor whose rules anyone can inspect. Given just a protein sequence, how closely can it match AlphaFold2’s backbone predictions without running a neural network?"
+  url: https://github.com/zhoubay/hack-af
+  label: View project
+  guide: https://github.com/zhoubay/hack-af/blob/dev/docs/first-pr.md
+  guide_label: Get started
+  image: /images/hack-af-cartoon.webp
+  i18n:
+    zh:
+      date: 2026年12月29日
+      title: Hack-AF · 用 AI Agent 共建专家系统
+      text: 我发起了 Hack-AF，邀请大家借助 AI Agent 共同编写人能读懂的预测规则。只给一条氨基酸序列，预测时不用神经网络，这套系统预测的蛋白质主链结构能有多接近 AlphaFold2 的结果？
+      label: 查看项目
+      guide: https://github.com/zhoubay/hack-af/blob/dev/docs/first-pr.zh-CN.md
+      guide_label: 参与指南
 - date: "Dec 26, 2026"
   title: "Computer History Museum in 3D"
   text: "I built a virtual museum with 19 galleries and 1,100 exhibits. Try reading a punched card or testing the lights on the Apollo keypad."
   url: /museum/
+  label: Enter museum
   guide: /blog/computer-history-museum/
+  guide_label: How to play
   image: /images/museum/tour.webp
   i18n:
     zh:
       date: 2026年12月26日
       title: 计算机历史博物馆 · 三维漫游
+      label: 进入展馆
+      guide_label: 玩法指南
       text: 我把美国计算机历史博物馆搬进了浏览器。19 个展区、1,100 件展品，你可以试着读一张穿孔卡，或给阿波罗飞船的键盘做一次灯光自检。
       image: /images/museum/tour-zh.webp
 - date: "Nov 14, 2026"

@@ -1,3 +1,16 @@
+- title: "Hack-AF · Community research with AI agents"
+  i18n:
+    zh:
+      title: Hack-AF · AI Agent 驱动的社区科研
+      description: 社区成员用各自的 AI Agent 复现、改写或组合彼此的算法。合并改动前，我们用同一批 1,000 条公开序列对比预测器的新旧版本。
+      badge: 开放科研
+  description: "Contributors use AI agents to refine and combine each other’s ideas in one shared predictor. Before merging changes, we test both versions on the same 1,000 public sequences."
+  badge: "Open research"
+  links:
+    - {label: GitHub, url: 'https://github.com/zhoubay/hack-af', icon: code}
+    - {label: Leaderboard, url: 'https://zhoubay.github.io/hack-af/', icon: link, i18n: {zh: {label: 开发榜}}}
+    - {label: Example, url: 'https://github.com/zhoubay/hack-af/pull/59', icon: link, i18n: {zh: {label: 协作实例}}}
+
 - title: "Contributor to Hugging Face Transformers"
   i18n:
     zh:
